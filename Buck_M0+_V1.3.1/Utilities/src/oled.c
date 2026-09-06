@@ -26,7 +26,7 @@ void OLED_WriteByte(uint8_t res, uint8_t cmd)
   * @retval None
   */
 void OLED_Config(void)
-{	
+{ 
 	myIIC_Config();
 	delay_us(100000);
 	
@@ -64,9 +64,9 @@ void OLED_Config(void)
 /**
   * @brief  OLED set pos
   * @param  x:0~127
-			y:0~63
+				y:0~63
   * @retval None
-  */   
+  */
 void OLED_Set_Pos(uint8_t x, uint8_t y)
 { 	
 	uint8_t sy=0xB0+y;
@@ -82,7 +82,7 @@ void OLED_Set_Pos(uint8_t x, uint8_t y)
   * @brief  OLED display on
   * @param  None
   * @retval None
-  */   
+  */
 void OLED_DisplayOn(void)
 {
 	OLED_WriteByte(0X8D, OLED_CMD);  //SET DCDC命令
@@ -109,7 +109,7 @@ void OLED_DisplayOff(void)
   */
 void OLED_ClearAll(void)  
 {  
-	uint8_t i=0,n=0;		    
+	uint8_t i=0,n=0;	    
 	for(i=0; i<8; i++)  
 	{  
 		OLED_WriteByte(0xB0+i, OLED_CMD);    //设置页地址（0~7）
@@ -129,7 +129,7 @@ void OLED_ClearAll(void)
   */
 void OLED_Clear(uint8_t lineX) 
 {  
-	uint8_t i=0;		    
+	uint8_t i=0;	    
 	OLED_WriteByte(0xB0+lineX, OLED_CMD);    //设置页地址（0~7）
 	OLED_WriteByte(0x00, OLED_CMD);      //设置显示位置—列低地址
 	OLED_WriteByte(0x10, OLED_CMD);      //设置显示位置—列高地址   
@@ -150,7 +150,7 @@ void OLED_Clear(uint8_t lineX)
 void OLED_ShowChar(uint8_t x, uint8_t y, uint8_t chr, uint8_t size)
 {      	
 	uint8_t c=0,i=0;	
-	c = chr - ' ';			
+	c = chr - ' ';		
 
 	OLED_Set_Pos(x, y);	
 	for(i=0; i<8; i++)
@@ -162,7 +162,7 @@ void OLED_ShowChar(uint8_t x, uint8_t y, uint8_t chr, uint8_t size)
 	{
 		OLED_WriteByte(F8X16[c*16+i+8], OLED_DATA);
 	}		
-} 
+}
 
 /**
   * @brief  OLED m^n
@@ -171,14 +171,14 @@ void OLED_ShowChar(uint8_t x, uint8_t y, uint8_t chr, uint8_t size)
   */
 uint32_t OLED_Pow(uint8_t m, uint8_t n)
 {
-	uint32_t result=1;	 
+	uint32_t result=1; 	 
 	while(n--)
 	{
 		result *= m;    
 	}
 	return result;
 }
- 	
+  
 /**
   * @brief  OLED show number
   * @param  x:0~127
@@ -216,7 +216,7 @@ void OLED_ShowNum(uint8_t x, uint8_t y, uint16_t num, const uint8_t positive)
 			}else enshow=1; 
 		 	 
 		}
-	 	OLED_ShowChar(xpos, y, temp+'0', 16); 
+	  	OLED_ShowChar(xpos, y, temp+'0', 16); 
 	}
 */
 	uint8_t temp=0;
@@ -285,7 +285,7 @@ void OLED_ShowString(uint8_t x, uint8_t y, const uint8_t *chr, uint8_t len, uint
   * @retval None
   */
 //void OLED_ShowChinese(uint8_t x, uint8_t y, uint8_t pos)
-//{      			    
+//{ 				    
 //	uint8_t t,adder=0;
 //	OLED_Set_Pos(x, y);
 //	
@@ -297,7 +297,7 @@ void OLED_ShowString(uint8_t x, uint8_t y, const uint8_t *chr, uint8_t len, uint
 //	
 //	OLED_Set_Pos(x, y+1);	
 //    for(t=0; t<16; t++)
-//	{	
+//	{
 //		OLED_WriteByte(Hzk[2*pos+1][t],OLED_DATA);
 //		adder += 1;
 //     }					
@@ -323,7 +323,7 @@ void OLED_DefaultMode(void)
 	OLED_ShowChar(X_UNIT+8, Y_VO, '>', 16);
 	
 	//OLED_ShowChinese(0, 6, 1); 	//电
-	//OLED_ShowChinese(16, 6, 3);	//流
+	//OLED_ShowChinese(16, 6, 3);
 	//OLED_ShowChar(32, 6, ':', 16);
 	OLED_ShowString(0,4, "I:", 2, 16);
 	OLED_ShowNum(X_IO, Y_IO, 0, 1);
@@ -332,6 +332,13 @@ void OLED_DefaultMode(void)
 	OLED_ShowString(0,6, "P:", 2, 16);
 	OLED_ShowNum(X_PO, Y_PO, 0, 1);
 	OLED_ShowChar(X_UNIT, Y_PO, 'W', 8);
+
+	// 新增：显示运行时间和电量统计的占位符
+	OLED_ShowString(X_TIME - 8, Y_TIME, "T:", 2, 16);
+	OLED_ShowTime(X_TIME, Y_TIME, 0);
+
+	OLED_ShowString(X_ENG - 8, Y_ENG, "E:", 2, 16);
+	OLED_ShowEnergy(X_ENG, Y_ENG, 0.0f, 0.0f);
 
 }
 
@@ -374,4 +381,30 @@ void OLED_ClearCursorAtChar(uint8_t x, uint8_t y, uint8_t charPos)
 	uint8_t xpos = x + charPos * 8;
 	// 清除下划线：用空格字符覆盖
 	OLED_ShowChar(xpos, y+2, ' ', 16);
+}
+
+/**
+ * @brief 显示运行时间（HH:MM:SS）
+ */
+void OLED_ShowTime(uint8_t x, uint8_t y, uint32_t seconds)
+{
+	uint8_t buf[9];
+	uint32_t h = seconds / 3600U;
+	uint32_t m = (seconds % 3600U) / 60U;
+	uint32_t s = seconds % 60U;
+	snprintf((char*)buf, sizeof(buf), "%02lu:%02lu:%02lu", (unsigned long)h, (unsigned long)m, (unsigned long)s);
+	OLED_ShowString(x, y, buf, 8, 16);
+}
+
+/**
+ * @brief 显示电量统计（mAh 和 mWh）
+ * 以简洁格式显示，默认显示 mAh（保留1位小数）和 mWh（保留1位小数），并用 '/' 分隔
+ */
+void OLED_ShowEnergy(uint8_t x, uint8_t y, float mAh, float mWh)
+{
+	char buf[20];
+	// 使用1位小数，长度可适配显示
+	snprintf(buf, sizeof(buf), "%4.1fmAh/%4.1fmWh", mAh, mWh);
+	// 计算长度：这里固定显示 13 个字符左右，传给 OLED_ShowString
+	OLED_ShowString(x, y, (uint8_t*)buf, 13, 16);
 }
